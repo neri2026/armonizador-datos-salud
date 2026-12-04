@@ -1,7 +1,7 @@
 # Armonizador de Datos de Salud
 
 **Estandarización, y consolidación de información de distintas fuentes**  
-*Mapeo a 31 variables · Unificación de planillas Excel · Normalización de datos · Histórico persistente*
+*Mapeo a 33 variables · Unificación de planillas Excel · Normalización de datos · Histórico persistente*
 
 Aplicación web profesional diseñada para procesar, homologar y consolidar datos clínicos, obstétricos y demográficos de pacientes a partir de planillas y archivos Excel (.xlsx, .xls) o CSV con esquemas heterogéneos.
 
@@ -12,7 +12,7 @@ Aplicación web profesional diseñada para procesar, homologar y consolidar dato
 Para archivos que contienen múltiples hojas de cálculo (o combinación de libros):
 1. **Analizar cada hoja individualmente:** Muestra el número de personas, columnas y mapeo de variables de cada hoja por separado.
 2. **Eliminar las que no necesites (`🗑️ Eliminar hoja`):** Puedes descartar hojas innecesarias en el **Paso 1** (selector de archivos) o en caliente durante el **Paso 2** (mapeo de variables) con el botón destacado `🗑️ Eliminar esta hoja`.
-3. **Diferenciar hojas para separar sin eliminar (`📂 Separar`):** Puedes marcar con un solo clic cualquier hoja que desees mantener de forma independiente (ej: personal de guardia, estadísticas o servicios especiales). La hoja se estandariza a las 31 variables pero **no se mezcla** con el resto.
+3. **Diferenciar hojas para separar sin eliminar (`📂 Separar`):** Puedes marcar con un solo clic cualquier hoja que desees mantener de forma independiente (ej: personal de guardia, estadísticas o servicios especiales). La hoja se estandariza a las 33 variables pero **no se mezcla** con el resto.
 4. **Conformar un solo consolidado con las restantes (`📦 Consolidar`):** Todas las hojas restantes marcadas para consolidar se fusionan en una **única lista maestra**, con deduplicación por DNI, trazabilidad de fuentes y resolución interactiva de discrepancias.
 5. **Panel de Distribución en Paso 3:** Permite revisar y alternar con un clic el destino de cada hoja antes de procesar el resultado final.
 6. **Descarga Híbrida Completa:**  
@@ -34,15 +34,15 @@ En el paso de resolución de discrepancias:
 ## 📞 Teléfono, Teléfono 2 y Teléfono 3 (Auto-Asignación sin Validación)
 
 Para evitar interrupciones innecesarias al operador:
-- **Auto-distribución secuencial:** Si una persona con el mismo DNI tiene **números de teléfono diferentes en distintas planillas o bases**, el sistema **no pide validación**. En su lugar, asigna automáticamente el primer número a **`Teléfono`**, el segundo número a **`Teléfono 2`** y el tercero a **`Teléfono 3`**.
+- **Separación dentro de la misma planilla (`-` o `/`):** Si en una misma celda hay dos o más números separados por barra (`/`) o guion (`-`) (sin partir números simples con guiones de formato como `221-555-1234`), el sistema asigna automáticamente el primero a **`Teléfono`**, el segundo a **`Teléfono 2`** y el tercero a **`Teléfono 3`**.
+- **Auto-distribución entre planillas:** Si una persona con el mismo DNI tiene **números de teléfono diferentes en distintas planillas o bases**, el sistema **no pide validación** y completa **`Teléfono 2`** y **`Teléfono 3`** automáticamente.
 - **Mapeo directo:** Cada hoja o planilla también puede mapear directamente sus columnas secundarias de contacto (`Celular`, `Tel_Alternativo`, `Contacto_Emergencia`) a `Teléfono 2` o `Teléfono 3`.
 
 ---
 
-## 🏠 Domicilio de RENAPER y Domicilio
+## 🏠 Domicilio Unificado, Localidad y Domicilio de RENAPER
 
-Diferenciación de domicilios:
-- **`Domicilio`:** Domicilio declarado o de atención informado en el establecimiento o centro de salud.
+- **`Domicilio`:** Permite unir en una sola variable **Calle y número, piso, dpto y Localidad** (auto-detectando columnas aparte de `Número`, `Piso` y `Dpto` si existen, y agregando la `Localidad` sin duplicarla), **conservando la variable `Localidad`** en su propia columna. Configurable en el Paso 2 (tarjeta de `Domicilio`) y en el Paso 3 (*Reglas de Normalización*).
 - **`Domicilio de RENAPER`:** Domicilio legal registrado en el Registro Nacional de las Personas (RENAPER) o padrón electoral, fundamental para cruces territoriales y asignación de efectores.
 
 ---
@@ -124,9 +124,9 @@ La aplicación cuenta con una barra de navegación interactiva y controles en ca
 
 ---
 
-## 📋 Estructura de Variables del Sistema (31 Variables Estándar)
+## 📋 Estructura de Variables del Sistema (33 Variables Estándar)
 
-El sistema mapea y genera una planilla maestra de **31 variables estándar** (más la columna de trazabilidad `Archivo_Origen` en el consolidado):
+El sistema mapea y genera una planilla maestra de **33 variables estándar**:
 
 ### 1. Datos personales (12 variables)
 1. **Apellido y nombre**
@@ -134,39 +134,40 @@ El sistema mapea y genera una planilla maestra de **31 variables estándar** (m�
 3. **Sexo**
 4. **Fecha de nacimiento**
 5. **Edad** *(Calculada automáticamente en años cumplidos: Fecha actual - Fecha de nacimiento)*
-6. **Domicilio**
+6. **Domicilio** *(Permite unir Calle y número, piso, dpto y Localidad, conservando la variable Localidad)*
 7. **Domicilio de RENAPER** *(Domicilio legal / padrón electoral)*
 8. **Localidad**
 9. **Provincia**
 10. **Teléfono** *(Contacto principal)*
-11. **Teléfono 2** *(Segundo contacto / auto-asignado si hay teléfonos distintos)*
+11. **Teléfono 2** *(Segundo contacto / se completa con 2° número separado por `-` o `/` o distinto entre planillas)*
 12. **Teléfono 3** *(Tercer contacto o de emergencia / auto-asignado)*
 
-### 2. Prestación de salud (3 variables)
+### 2. Prestación de salud (4 variables)
 13. **Efector** *(Unificación de Hospital, Centro de salud, CAPS, sala o establecimiento asistencial)*
 14. **Centro de diálisis**
-15. **OBRA SOCIAL** *(PAMI, IOMA, prepagas, obras sociales)*
+15. **Compañía de electricidad** *(calf, epen, otra)*
+16. **OBRA SOCIAL** *(PAMI, IOMA, prepagas, obras sociales)*
 
 ### 3. Datos de Salud, Embarazo y Observaciones (16 variables)
-16. **Diagnóstico** *(texto)*
-17. **Movilidad** *(si, postrado, silla de ruedas, con dificultad)*
-18. **I.RENAL** *(si, no)*
-19. **Diálisis** *(HD, Peritoneal, no)*
-20. **PULMONAR** *(si, no / EPOC / afección respiratoria)*
-21. **Electrodependencia** *(si, no)*
-22. **Oxigeno dependiente** *(si, no)*
-23. **VIN** *(si, no - Ventilación Invasiva / No Invasiva / Soporte ventilatorio, a continuación de Oxigeno dependiente)*
-24. **Obesidad** *(si, no)*
-25. **DBT** *(ID, IR, no)*
-26. **NEUROLOGICO** *(si, no)*
-27. **SM** *(si, no - Salud Mental)*
-28. **Embarazo** *(si, no)*
-29. **FUM** *(Fecha de Última Menstruación: DD/MM/AAAA o AAAA-MM-DD)*
-30. **EG** *(Edad Gestacional calculada en semanas enteras; si > 41 coloca "nacido")*
-31. **Observaciones** *(texto libre / notas adicionales / notas manuales de validación)*
+17. **Diagnóstico** *(texto)*
+18. **Movilidad** *(si, postrado, silla de ruedas, con dificultad)*
+19. **I.RENAL** *(si, no)*
+20. **Diálisis** *(HD, Peritoneal, no)*
+21. **PULMONAR** *(si, no / EPOC / afección respiratoria)*
+22. **Electrodependencia** *(si, no)*
+23. **Oxigeno dependiente** *(si, no)*
+24. **VIN** *(si, no - Ventilación Invasiva / No Invasiva / Soporte ventilatorio, a continuación de Oxigeno dependiente)*
+25. **Obesidad** *(si, no)*
+26. **DBT** *(ID, IR, no)*
+27. **NEUROLOGICO** *(si, no)*
+28. **SM** *(si, no - Salud Mental)*
+29. **Embarazo** *(si, no)*
+30. **FUM** *(Fecha de Última Menstruación: DD/MM/AAAA o AAAA-MM-DD)*
+31. **EG** *(Edad Gestacional calculada en semanas enteras; si > 41 coloca "nacido")*
+32. **Observaciones** *(texto libre / notas adicionales / notas manuales de validación)*
 
-### 4. Trazabilidad y Origen
-- **Archivo_Origen** *(Nombre del archivo y hoja de procedencia; indica fuentes múltiples si el DNI coincide en más de una planilla)*
+### 4. Origen del dato (1 variable — última columna)
+33. **Archivo_Origen** *(Auto-completado con el nombre del archivo Excel y/o la hoja original; en el consolidado indica fuentes múltiples si el DNI coincide en más de una planilla)*
 
 ---
 

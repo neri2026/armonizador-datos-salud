@@ -134,7 +134,7 @@
 
     <!-- BADGE DE ATRIBUTOS CLAVE DEL SISTEMA -->
     <div class="mb-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-slate-700 bg-teal-50/80 border border-teal-200/90 rounded-2xl px-5 py-2.5 font-medium shadow-xs">
-      <span class="inline-flex items-center space-x-1.5"><span class="text-teal-600 font-bold">✨</span> <strong>Mapeo a 31 variables</strong></span>
+      <span class="inline-flex items-center space-x-1.5"><span class="text-teal-600 font-bold">✨</span> <strong>Mapeo a 33 variables</strong></span>
       <span class="text-teal-300">·</span>
       <span class="inline-flex items-center space-x-1.5"><span class="text-teal-600">📑</span> <span>Unificación de planillas Excel</span></span>
       <span class="text-teal-300">·</span>
@@ -348,7 +348,7 @@
               <input type="radio" name="export-mode" value="consolidate" checked onchange="cambiarModoSalida()" class="mt-1 text-teal-600 focus:ring-teal-500 h-5 w-5">
             </div>
             <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-              Une a todas las personas de <strong>todas las hojas y archivos analizados</strong> en una <strong>única lista maestra consolidada</strong> con las 31 variables estándar.
+              Une a todas las personas de <strong>todas las hojas y archivos analizados</strong> en una <strong>única lista maestra consolidada</strong> con las 33 variables estándar.
             </p>
 
             <div class="mt-auto pt-4 border-t border-teal-200/60 space-y-2">
@@ -376,7 +376,7 @@
               <input type="radio" name="export-mode" value="separate" onchange="cambiarModoSalida()" class="mt-1 text-teal-600 focus:ring-teal-500 h-5 w-5">
             </div>
             <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-              Mantiene cada hoja por separado, estandarizando las 31 variables en cada una de ellas de forma individual.
+              Mantiene cada hoja por separado, estandarizando las 33 variables en cada una de ellas de forma individual.
             </p>
 
             <div class="mt-auto pt-4 border-t border-slate-200 space-y-2">
@@ -431,6 +431,10 @@
               <label class="flex items-center space-x-2 text-xs text-slate-700 cursor-pointer">
                 <input type="checkbox" id="clean-trim-spaces" checked class="rounded text-teal-600 focus:ring-teal-500">
                 <span>Limpiar espacios en blanco innecesarios (Trim)</span>
+              </label>
+              <label class="flex items-start space-x-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="clean-unify-domicilio-localidad" checked onchange="toggleUnirLocalidadGlobal(this.checked)" class="rounded text-teal-600 focus:ring-teal-500 mt-0.5">
+                <span>Unir en <strong>Domicilio</strong> calle/nro, piso/dpto y <strong>Localidad</strong> (conservando también la variable Localidad)</span>
               </label>
             </div>
           </div>
@@ -550,7 +554,7 @@
               <h2 id="result-title" class="text-2xl font-bold text-slate-900">¡Consolidado listo para descargar!</h2>
             </div>
             <p id="processed-summary-text" class="text-slate-600 text-sm">
-              Se procesaron y unificaron los registros en las 31 variables estandarizadas.
+              Se procesaron y unificaron los registros en las 33 variables estandarizadas.
             </p>
           </div>
 
@@ -705,7 +709,7 @@
   <!-- SCRIPT PRINCIPAL DE LA APLICACIÓN -->
   <script>
     // ========================================================
-    // DEFINICIÓN DE LAS 31 VARIABLES DEL EXCEL FINAL
+    // DEFINICIÓN DE LAS 33 VARIABLES DEL EXCEL FINAL
     // ========================================================
     const CATEGORIAS_DEFINIDAS = [
       {
@@ -718,13 +722,13 @@
           { id: "var_sexo", nombre: "Sexo", hint: "M, F, X", synonyms: ["sexo", "genero", "sex"] },
           { id: "var_fnac", nombre: "Fecha de nacimiento", hint: "Fecha (YYYY-MM-DD o DD/MM/AAAA)", synonyms: ["fecha de nacimiento", "fec nac", "fec_nac", "fecha nac", "f_nac", "nacimiento", "fnac", "fecha_nacimiento", "f_nacimiento"] },
           { id: "var_edad", nombre: "Edad", hint: "Años cumplidos = Fecha actual - Fecha de nacimiento [Entero]", isCalculated: true, synonyms: ["edad", "anios", "años", "edad actual", "edad paciente", "edad_paciente", "age", "anos", "edad_en_anos"] },
-          { id: "var_domicilio", nombre: "Domicilio", hint: "Calle y número, piso, dpto", synonyms: ["domicilio", "direccion", "calle", "calle y nro", "vivienda", "calle_y_nro"] },
+          { id: "var_domicilio", nombre: "Domicilio", hint: "Calle y número, piso, dpto y localidad (conserva variable Localidad)", synonyms: ["domicilio", "direccion", "calle", "calle y nro", "calle y numero", "vivienda", "calle_y_nro"] },
           { id: "var_domicilio_renaper", nombre: "Domicilio de RENAPER", hint: "Domicilio registrado en RENAPER / Padrón legal", synonyms: ["domicilio de renaper", "domicilio renaper", "direccion renaper", "renaper domicilio", "domicilio_renaper", "domicilio legal", "domicilio padron", "domicilio_padron", "renaper_domicilio", "domicilio segun renaper", "dir renaper", "renaper"] },
           { id: "var_localidad", nombre: "Localidad", hint: "Ciudad, municipio o partido", synonyms: ["localidad", "ciudad", "municipio", "barrio", "partido"] },
           { id: "var_provincia", nombre: "Provincia", hint: "Provincia / Jurisdicción", synonyms: ["provincia", "prov", "jurisdiccion", "region"] },
           { id: "var_telefono", nombre: "Teléfono", hint: "Contacto o celular principal", synonyms: ["telefono", "tel", "celular", "cel", "movil", "contacto", "nro_contacto", "tel_contacto", "telefono_1", "tel 1", "telefono principal"] },
-          { id: "var_telefono_2", nombre: "Teléfono 2", hint: "Segundo contacto o celular (se auto-asigna si hay teléfonos distintos entre planillas)", synonyms: ["telefono 2", "telefono_2", "tel 2", "tel_2", "celular 2", "celular_2", "tel alternativo", "telefono alternativo", "contacto 2", "tel_secundario", "telefono secundario"] },
-          { id: "var_telefono_3", nombre: "Teléfono 3", hint: "Tercer contacto o de emergencia (se auto-asigna si hay teléfonos distintos entre planillas)", synonyms: ["telefono 3", "telefono_3", "tel 3", "tel_3", "celular 3", "celular_3", "contacto de emergencia", "tel emergencia", "contacto 3", "telefono_emergencia"] }
+          { id: "var_telefono_2", nombre: "Teléfono 2", hint: "Segundo contacto o celular (se completa si hay 2 números separados por '-' o '/' o si hay otro distinto entre planillas)", synonyms: ["telefono 2", "telefono_2", "tel 2", "tel_2", "celular 2", "celular_2", "tel alternativo", "telefono alternativo", "contacto 2", "tel_secundario", "telefono secundario"] },
+          { id: "var_telefono_3", nombre: "Teléfono 3", hint: "Tercer contacto o de emergencia (se auto-asigna si hay 3+ teléfonos distintos en la planilla o entre planillas)", synonyms: ["telefono 3", "telefono_3", "tel 3", "tel_3", "celular 3", "celular_3", "contacto de emergencia", "tel emergencia", "contacto 3", "telefono_emergencia"] }
         ]
       },
       {
@@ -744,6 +748,7 @@
             ] 
           },
           { id: "var_centro_dialisis", nombre: "Centro de diálisis", hint: "Centro de hemodiálisis", synonyms: ["centro de dialisis", "centro dialisis", "clinica dialisis", "servicio dialisis", "centro_dialisis", "lugar dialisis", "centro_hemodialisis"] },
+          { id: "var_compania_electricidad", nombre: "Compañía de electricidad", hint: "calf, epen, otra", synonyms: ["compania de electricidad", "compañia de electricidad", "compania electrica", "compañia electrica", "empresa de electricidad", "empresa electrica", "distribuidora electrica", "electricidad", "prestadora electrica", "compania_electricidad", "empresa_electrica", "servicio electrico", "calf", "epen"] },
           { id: "var_obra_social", nombre: "OBRA SOCIAL", hint: "PAMI, IOMA, prepaga, etc.", synonyms: ["obra social", "obrasocial", "os", "prepaga", "cobertura", "mutua", "afiliacion", "cobertura medica"] }
         ]
       },
@@ -768,6 +773,14 @@
           { id: "var_fum", nombre: "FUM", hint: "Fecha última menstruación (fecha: DD/MM/AAAA o YYYY-MM-DD)", synonyms: ["fum", "f.u.m.", "f_u_m", "fecha fum", "fecha ultima menstruacion", "fecha_fum", "fecha última menstruación", "fec_fum", "fec fum", "fum_fecha"] },
           { id: "var_eg", nombre: "EG", hint: "Edad gestacional: (hoy - FUM)/7 semanas [>41: nacido]", isCalculated: true, synonyms: ["eg", "e.g.", "edad gestacional", "sem gestacion", "semanas gestacion", "sem_gest", "semanas de gestacion", "edad_gestacional", "eg_semanas", "semanas gestacionales"] },
           { id: "var_observaciones", nombre: "Observaciones", hint: "Texto libre / notas / comentarios adicionales", synonyms: ["observaciones", "observacion", "obs", "comentarios", "comentario", "notas", "nota", "detalle", "aclaraciones", "notas_adicionales", "obs_clinica"] }
+        ]
+      },
+      {
+        id: "cat_origen",
+        titulo: "4. Origen del dato",
+        icono: "📄",
+        variables: [
+          { id: "var_archivo_origen", nombre: "Archivo_Origen", hint: "Nombre del archivo Excel o la hoja original (auto-completado)", isCalculated: true, synonyms: ["archivo_origen", "archivo origen", "hoja origen", "nombre archivo", "nombre hoja", "origen", "fuente"] }
         ]
       }
     ];
@@ -864,6 +877,200 @@
 
       if (edad < 0) return 0;
       return edad;
+    }
+
+    // ========================================================
+    // NORMALIZACIÓN DE DOMICILIO UNIFICADO Y TELÉFONOS MÚLTIPLES
+    // ========================================================
+    function detectarComponentesDomicilio(headers, colPrincipalDomicilio) {
+      const config = {
+        colNumero: "",
+        colPiso: "",
+        colDpto: "",
+        unirLocalidad: true
+      };
+      if (!Array.isArray(headers)) return config;
+
+      const synsNumero = ["numero", "nro", "altura", "puerta", "nropuerta", "nrocalle", "numerocalle", "alturacalle"];
+      const synsPiso = ["piso", "nropiso"];
+      const synsDpto = ["dpto", "depto", "dto", "departamento", "unidad", "unidadfuncional", "uf"];
+
+      headers.forEach(col => {
+        if (col === colPrincipalDomicilio) return;
+        const norm = normalizarTexto(col);
+        if (!norm || norm.includes("renaper") || norm.includes("doc") || norm.includes("tel") || norm.includes("cel")) return;
+
+        if (!config.colNumero && (synsNumero.includes(norm) || (norm.includes("altura") && !norm.includes("peso")))) {
+          config.colNumero = col;
+        } else if (!config.colPiso && (synsPiso.includes(norm) || norm === "piso")) {
+          config.colPiso = col;
+        } else if (!config.colDpto && (synsDpto.includes(norm) || norm.includes("depto") || norm.includes("dpto") || norm.includes("departamento"))) {
+          config.colDpto = col;
+        }
+      });
+
+      return config;
+    }
+
+    function construirDomicilioUnificado(baseVal, numeroVal, pisoVal, dptoVal, localidadVal, incluirLocalidad = true) {
+      const baseStr = baseVal !== undefined && baseVal !== null ? String(baseVal).trim() : "";
+      const numStr = numeroVal !== undefined && numeroVal !== null ? String(numeroVal).trim() : "";
+      const pisoStr = pisoVal !== undefined && pisoVal !== null ? String(pisoVal).trim() : "";
+      const dptoStr = dptoVal !== undefined && dptoVal !== null ? String(dptoVal).trim() : "";
+      const locStr = localidadVal !== undefined && localidadVal !== null ? String(localidadVal).trim() : "";
+
+      let calleParte = baseStr;
+      if (numStr) {
+        if (!calleParte) {
+          calleParte = numStr;
+        } else {
+          const baseNorm = normalizarTexto(calleParte);
+          const numNorm = normalizarTexto(numStr);
+          if (numNorm && !baseNorm.includes(numNorm)) {
+            calleParte = `${calleParte} ${numStr}`;
+          }
+        }
+      }
+
+      const subPartes = [];
+      if (pisoStr) {
+        const pisoFmt = /^piso\b/i.test(pisoStr) ? pisoStr : `Piso ${pisoStr}`;
+        if (!normalizarTexto(calleParte).includes(normalizarTexto(pisoFmt))) {
+          subPartes.push(pisoFmt);
+        }
+      }
+      if (dptoStr) {
+        const dptoFmt = /^(dpto|depto|dto|departamento)\b/i.test(dptoStr) ? dptoStr : `Dpto ${dptoStr}`;
+        if (!normalizarTexto(calleParte).includes(normalizarTexto(dptoFmt))) {
+          subPartes.push(dptoFmt);
+        }
+      }
+
+      let domicilioArmado = [calleParte, ...subPartes].filter(Boolean).join(", ");
+
+      // Unir localidad al domicilio (conservando intacta la variable Localidad por separado)
+      if (incluirLocalidad && domicilioArmado && locStr) {
+        const domNorm = normalizarTexto(domicilioArmado);
+        const locNorm = normalizarTexto(locStr);
+        if (locNorm && !domNorm.includes(locNorm)) {
+          domicilioArmado = `${domicilioArmado}, ${locStr}`;
+        }
+      }
+
+      return domicilioArmado;
+    }
+
+    function dividirPorGuionSiSonMultiplesTelefonos(bloque) {
+      const tokens = bloque.split(/[-–—]/).map(t => t.trim()).filter(Boolean);
+      if (tokens.length < 2) return [bloque];
+
+      // 1. Buscar un guion donde ambos fragmentos inmediatos tengan >= 6 dígitos (ej. 2994421234-2995987654 o 4421234-4435678)
+      for (let k = 1; k < tokens.length; k++) {
+        const prevDigits = tokens[k - 1].replace(/\D/g, '');
+        const nextDigits = tokens[k].replace(/\D/g, '');
+        if (prevDigits.length >= 6 && nextDigits.length >= 6) {
+          const left = tokens.slice(0, k).join('-');
+          const right = tokens.slice(k).join('-');
+          return [
+            ...dividirPorGuionSiSonMultiplesTelefonos(left),
+            ...dividirPorGuionSiSonMultiplesTelefonos(right)
+          ];
+        }
+      }
+
+      // 2. Para teléfonos con formato interno de guiones pegados entre sí (ej. 221-555-1234-221-444-9988)
+      const totalDigits = bloque.replace(/\D/g, '').length;
+      if (totalDigits >= 14) {
+        for (let k = 1; k < tokens.length; k++) {
+          const left = tokens.slice(0, k).join('-');
+          const right = tokens.slice(k).join('-');
+          const leftDigits = left.replace(/\D/g, '').length;
+          const rightDigits = right.replace(/\D/g, '').length;
+          const prevTokenDigits = tokens[k - 1].replace(/\D/g, '');
+          const nextTokenDigits = tokens[k].replace(/\D/g, '');
+
+          // Evitar partir en medio de un código interno ("0299-15-..." o "555-1234")
+          const esPrefijoCorto = prevTokenDigits === '15' || prevTokenDigits === '9' || prevTokenDigits === '0' ||
+            (prevTokenDigits.length <= 3 && nextTokenDigits.length === 4);
+
+          if (leftDigits >= 7 && rightDigits >= 7 && !esPrefijoCorto) {
+            return [
+              ...dividirPorGuionSiSonMultiplesTelefonos(left),
+              ...dividirPorGuionSiSonMultiplesTelefonos(right)
+            ];
+          }
+        }
+      }
+
+      return [bloque];
+    }
+
+    function extraerTelefonosDeTexto(rawVal) {
+      if (rawVal === undefined || rawVal === null) return [];
+      const str = String(rawVal).trim();
+      if (!str) return [];
+
+      // Separar primero por barra (/), punto y coma (;), coma (,), pleca (|), salto de línea o conectores "y"/"o" entre números
+      const bloquesIniciales = str
+        .split(/\s*[\/;|,\r\n]+\s*|\s+(?:y|o)\s+(?=\+?\d)/i)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const resultado = [];
+      bloquesIniciales.forEach(bloque => {
+        // Si hay guion rodeado de espacios (ej. "221-555-1234 - 221-444-9988") y cada parte tiene >= 6 dígitos
+        if (/\s+[-–—]\s+/.test(bloque)) {
+          const partes = bloque.split(/\s+[-–—]\s+/).map(p => p.trim()).filter(Boolean);
+          if (partes.length > 1 && partes.every(p => p.replace(/\D/g, '').length >= 6)) {
+            partes.forEach(p => {
+              dividirPorGuionSiSonMultiplesTelefonos(p).forEach(sub => resultado.push(sub));
+            });
+            return;
+          }
+        }
+
+        // Si hay guion sin espacios entre dos números independientes
+        if (/[-–—]/.test(bloque)) {
+          dividirPorGuionSiSonMultiplesTelefonos(bloque).forEach(sub => resultado.push(sub));
+          return;
+        }
+
+        resultado.push(bloque);
+      });
+
+      return resultado;
+    }
+
+    function agregarTelefonosSinDuplicar(listaDestino, rawVal) {
+      const extraidos = extraerTelefonosDeTexto(rawVal);
+      extraidos.forEach(tel => {
+        const telClean = tel.trim();
+        if (!telClean) return;
+        const digitos = telClean.replace(/\D/g, '');
+        const yaExiste = listaDestino.some(existing => {
+          if (existing.toLowerCase() === telClean.toLowerCase()) return true;
+          if (digitos.length >= 6 && existing.replace(/\D/g, '') === digitos) return true;
+          return false;
+        });
+        if (!yaExiste) {
+          listaDestino.push(telClean);
+        }
+      });
+    }
+
+    function distribuirTelefonosEnFila(fila) {
+      const recolectados = [];
+      ['Teléfono', 'Teléfono 2', 'Teléfono 3'].forEach(col => {
+        agregarTelefonosSinDuplicar(recolectados, fila[col]);
+      });
+      fila['Teléfono'] = recolectados[0] || "";
+      fila['Teléfono 2'] = recolectados[1] || "";
+      if (recolectados.length > 2) {
+        fila['Teléfono 3'] = recolectados.length === 3 ? recolectados[2] : recolectados.slice(2).join(" / ");
+      } else {
+        fila['Teléfono 3'] = "";
+      }
+      return recolectados;
     }
 
     // ========================================================
@@ -1141,10 +1348,12 @@
                 const match = encontrarMejorCoincidencia(v, headers);
                 if (match) {
                   mappings[v.id] = match;
-                } else if (v.id === 'var_eg' || v.id === 'var_edad') {
+                } else if (v.id === 'var_eg' || v.id === 'var_edad' || v.id === 'var_archivo_origen') {
                   mappings[v.id] = '__AUTO_CALC__';
                 }
               });
+
+              const domicilioConfig = detectarComponentesDomicilio(headers, mappings['var_domicilio'] || "");
 
               sheetsInfo.push({
                 sheetName: sheetName,
@@ -1153,6 +1362,7 @@
                 headers: headers,
                 rawRows: json,
                 mappings: mappings,
+                domicilioConfig: domicilioConfig,
                 included: true,
                 destRole: 'consolidate'
               });
@@ -1203,6 +1413,7 @@
               headers: sheet.headers,
               rawRows: sheet.rawRows,
               mappings: sheet.mappings,
+              domicilioConfig: sheet.domicilioConfig || detectarComponentesDomicilio(sheet.headers, sheet.mappings['var_domicilio'] || ""),
               destRole: sheet.destRole || 'consolidate'
             });
           }
@@ -1386,18 +1597,37 @@
 
     function encontrarMejorCoincidencia(variableObj, columnas) {
       const nombreNorm = normalizarTexto(variableObj.nombre);
-      const sinonimos = (variableObj.synonyms || []).map(s => normalizarTexto(s));
+      const sinonimos = (variableObj.synonyms || []).map(s => normalizarTexto(s)).filter(Boolean);
+
+      const obtenerTokens = (col) => (col || '').toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+
+      const esColumnaExcluida = (colNorm, colTokens) => {
+        if (variableObj.id === 'var_domicilio' && colNorm.includes('renaper')) return true;
+        if (variableObj.id === 'var_compania_electricidad' && colNorm.includes('electrodepend')) return true;
+        if (variableObj.id === 'var_electrodependencia' && (colNorm.includes('compania') || colNorm.includes('empresa') || colNorm.includes('distribuidora') || colTokens.includes('calf') || colTokens.includes('epen'))) return true;
+        if (variableObj.id === 'var_telefono' && (/[23]$/.test(colNorm) || colNorm.includes('alternativ') || colNorm.includes('secundari') || colNorm.includes('emergenc'))) return true;
+        if (variableObj.id === 'var_telefono_2' && (/[3]$/.test(colNorm) || colNorm.includes('emergenc'))) return true;
+        return false;
+      };
 
       for (const col of columnas) {
         const colNorm = normalizarTexto(col);
+        const colTokens = obtenerTokens(col);
+        if (esColumnaExcluida(colNorm, colTokens)) continue;
         if (colNorm === nombreNorm) return col;
         if (sinonimos.includes(colNorm)) return col;
       }
       for (const col of columnas) {
         const colNorm = normalizarTexto(col);
-        if (colNorm.includes(nombreNorm) || nombreNorm.includes(colNorm)) return col;
+        const colTokens = obtenerTokens(col);
+        if (esColumnaExcluida(colNorm, colTokens)) continue;
+        if (nombreNorm.length <= 4 ? colTokens.includes(nombreNorm) : (colNorm.includes(nombreNorm) || nombreNorm.includes(colNorm))) return col;
         for (const sin of sinonimos) {
-          if (colNorm.includes(sin) || sin.includes(colNorm)) return col;
+          if (sin.length <= 4) {
+            if (colTokens.includes(sin)) return col;
+          } else if (colNorm.includes(sin) || sin.includes(colNorm)) {
+            return col;
+          }
         }
       }
       return "";
@@ -1612,7 +1842,7 @@
 
         categoria.variables.forEach(targetVar => {
           let columnaAsignada = currentDataset.mappings[targetVar.id] || "";
-          if ((targetVar.id === 'var_eg' || targetVar.id === 'var_edad') && !columnaAsignada) {
+          if ((targetVar.id === 'var_eg' || targetVar.id === 'var_edad' || targetVar.id === 'var_archivo_origen') && !columnaAsignada) {
             columnaAsignada = '__AUTO_CALC__';
             currentDataset.mappings[targetVar.id] = '__AUTO_CALC__';
           }
@@ -1629,6 +1859,10 @@
             badgeHtml = `<span id="badge-status-${targetVar.id}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">Asignada</span>`;
           } else {
             badgeHtml = `<span id="badge-status-${targetVar.id}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Sin asignar</span>`;
+          }
+
+          if (!currentDataset.domicilioConfig) {
+            currentDataset.domicilioConfig = detectarComponentesDomicilio(currentDataset.headers, currentDataset.mappings['var_domicilio'] || "");
           }
 
           let sampleHtml = '';
@@ -1648,10 +1882,60 @@
             } else {
               sampleHtml = `<span class="text-slate-400 italic">Sin datos de muestra</span>`;
             }
+          } else if (targetVar.id === 'var_archivo_origen') {
+            if (columnaAsignada === '__AUTO_CALC__' || !columnaAsignada) {
+              sampleHtml = `<span class="text-purple-600 font-medium">⚡ Se completa automáticamente con: "${escapeHTML(currentDataset.displayName)}"</span>`;
+            } else if (muestras.length > 0) {
+              sampleHtml = `<span class="text-slate-400">Ejemplos:</span> <span class="text-slate-700 font-medium italic">"${muestras.join('", "')}"</span>`;
+            } else {
+              sampleHtml = `<span class="text-slate-400 italic">Sin datos de muestra</span>`;
+            }
+          } else if (targetVar.id === 'var_domicilio') {
+            const muestrasDom = obtenerMuestrasDomicilioUnificado(currentDataset);
+            sampleHtml = muestrasDom.length > 0
+              ? `<span class="text-teal-700 font-semibold">🏠 Vista previa unificada:</span> <span class="text-slate-700 font-medium italic">"${escapeHTML(muestrasDom.join('", "'))}"</span>`
+              : `<span class="text-slate-400 italic">Sin datos de muestra</span>`;
           } else {
             sampleHtml = muestras.length > 0 
               ? `<span class="text-slate-400">Ejemplos:</span> <span class="text-slate-700 font-medium italic">"${muestras.join('", "')}"</span>`
               : `<span class="text-slate-400 italic">Sin datos de muestra</span>`;
+          }
+
+          let extraDomicilioHtml = '';
+          if (targetVar.id === 'var_domicilio') {
+            const domCfg = currentDataset.domicilioConfig;
+            extraDomicilioHtml = `
+              <div class="mt-2 pt-2.5 border-t border-slate-100 bg-teal-50/50 rounded-lg p-2.5 space-y-2">
+                <p class="text-[10px] font-bold text-teal-900 uppercase tracking-wider">🧩 Unificar en Domicilio (opcional si vienen en columnas aparte):</p>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Nro / Altura</label>
+                    <select id="dom-extra-num" onchange="cambiarConfigDomicilio('colNumero', this.value)" class="w-full text-[11px] bg-white border border-slate-200 rounded-md p-1 text-slate-700">
+                      <option value="">-- N/A --</option>
+                      ${currentDataset.headers.map(col => `<option value="${escapeHTML(col)}" ${col === domCfg.colNumero ? 'selected' : ''}>${escapeHTML(col)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Piso</label>
+                    <select id="dom-extra-piso" onchange="cambiarConfigDomicilio('colPiso', this.value)" class="w-full text-[11px] bg-white border border-slate-200 rounded-md p-1 text-slate-700">
+                      <option value="">-- N/A --</option>
+                      ${currentDataset.headers.map(col => `<option value="${escapeHTML(col)}" ${col === domCfg.colPiso ? 'selected' : ''}>${escapeHTML(col)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500 mb-0.5">Dpto</label>
+                    <select id="dom-extra-dpto" onchange="cambiarConfigDomicilio('colDpto', this.value)" class="w-full text-[11px] bg-white border border-slate-200 rounded-md p-1 text-slate-700">
+                      <option value="">-- N/A --</option>
+                      ${currentDataset.headers.map(col => `<option value="${escapeHTML(col)}" ${col === domCfg.colDpto ? 'selected' : ''}>${escapeHTML(col)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <label class="flex items-center space-x-2 text-[11px] text-slate-700 cursor-pointer pt-0.5">
+                  <input type="checkbox" id="dom-extra-localidad" ${domCfg.unirLocalidad !== false ? 'checked' : ''} onchange="cambiarConfigDomicilio('unirLocalidad', this.checked)" class="rounded text-teal-600 focus:ring-teal-500">
+                  <span>Unir también <strong>Localidad</strong> al domicilio <span class="text-teal-700 font-medium">(conservando la variable Localidad)</span></span>
+                </label>
+              </div>
+            `;
           }
 
           item.innerHTML = `
@@ -1674,12 +1958,15 @@
                   ${targetVar.id === 'var_edad' ? `
                     <option value="__AUTO_CALC__" ${columnaAsignada === '__AUTO_CALC__' ? 'selected' : ''}>⚡ Auto-calcular desde Fecha de nacimiento y fecha actual</option>
                   ` : ''}
+                  ${targetVar.id === 'var_archivo_origen' ? `
+                    <option value="__AUTO_CALC__" ${columnaAsignada === '__AUTO_CALC__' ? 'selected' : ''}>⚡ Auto-completar: Nombre del Excel / Hoja original (${escapeHTML(currentDataset.displayName)})</option>
+                  ` : ''}
                   ${currentDataset.headers.map(col => `
                     <option value="${col}" ${col === columnaAsignada ? 'selected' : ''}>${col}</option>
                   `).join('')}
                 </select>
               </div>
-
+              ${extraDomicilioHtml}
               <div id="sample-text-${targetVar.id}" class="pt-1 text-[11px] text-slate-500 truncate">
                 ${sampleHtml}
               </div>
@@ -1688,6 +1975,60 @@
           grid.appendChild(item);
         });
       });
+    }
+
+    function obtenerMuestrasDomicilioUnificado(datasetObj, max = 2) {
+      if (!datasetObj || !datasetObj.rawRows || datasetObj.rawRows.length === 0) return [];
+      const colDom = datasetObj.mappings['var_domicilio'];
+      const colLoc = datasetObj.mappings['var_localidad'];
+      const cfg = datasetObj.domicilioConfig || {};
+      const muestras = [];
+      for (const row of datasetObj.rawRows) {
+        const baseVal = colDom ? row[colDom] : "";
+        const numVal = cfg.colNumero ? row[cfg.colNumero] : "";
+        const pisoVal = cfg.colPiso ? row[cfg.colPiso] : "";
+        const dptoVal = cfg.colDpto ? row[cfg.colDpto] : "";
+        const locVal = colLoc ? row[colLoc] : "";
+        const unificado = construirDomicilioUnificado(baseVal, numVal, pisoVal, dptoVal, locVal, cfg.unirLocalidad !== false);
+        if (unificado && !muestras.includes(unificado)) {
+          muestras.push(unificado);
+          if (muestras.length >= max) break;
+        }
+      }
+      return muestras;
+    }
+
+    function actualizarPreviewDomicilioPaso2() {
+      const currentDataset = activeDatasets[activeDatasetIndex];
+      if (!currentDataset) return;
+      const sampleDiv = document.getElementById('sample-text-var_domicilio');
+      if (sampleDiv) {
+        const muestrasDom = obtenerMuestrasDomicilioUnificado(currentDataset);
+        sampleDiv.innerHTML = muestrasDom.length > 0
+          ? `<span class="text-teal-700 font-semibold">🏠 Vista previa unificada:</span> <span class="text-slate-700 font-medium italic">"${escapeHTML(muestrasDom.join('", "'))}"</span>`
+          : `<span class="text-slate-400 italic">Sin datos de muestra</span>`;
+      }
+    }
+
+    function cambiarConfigDomicilio(campo, valor) {
+      const currentDataset = activeDatasets[activeDatasetIndex];
+      if (!currentDataset) return;
+      if (!currentDataset.domicilioConfig) {
+        currentDataset.domicilioConfig = detectarComponentesDomicilio(currentDataset.headers, currentDataset.mappings['var_domicilio'] || "");
+      }
+      currentDataset.domicilioConfig[campo] = valor;
+
+      uploadedFilesInfo.forEach(f => {
+        if (f.fileId === currentDataset.fileId) {
+          const sh = f.sheetsInfo.find(s => s.sheetName === currentDataset.sheetName);
+          if (sh) {
+            if (!sh.domicilioConfig) sh.domicilioConfig = { ...currentDataset.domicilioConfig };
+            sh.domicilioConfig[campo] = valor;
+          }
+        }
+      });
+
+      actualizarPreviewDomicilioPaso2();
     }
 
     function cambiarAsignacionVariable(varId, columna) {
@@ -1716,12 +2057,20 @@
           sampleDiv.innerHTML = `<span class="text-purple-600 font-medium">⚡ Se calcula: (Hoy - FUM) / 7 [Entero | &gt;41: "nacido"]</span>`;
         } else if (varId === 'var_edad' && (columna === '__AUTO_CALC__' || !columna)) {
           sampleDiv.innerHTML = `<span class="text-purple-600 font-medium">⚡ Se calcula automáticamente a partir de la Fecha de nacimiento y fecha actual</span>`;
+        } else if (varId === 'var_archivo_origen' && (columna === '__AUTO_CALC__' || !columna)) {
+          sampleDiv.innerHTML = `<span class="text-purple-600 font-medium">⚡ Se completa automáticamente con: "${escapeHTML(currentDataset.displayName)}"</span>`;
+        } else if (varId === 'var_domicilio') {
+          actualizarPreviewDomicilioPaso2();
         } else {
           const muestras = (columna && columna !== '__AUTO_CALC__') ? obtenerMuestras(currentDataset, columna) : [];
           sampleDiv.innerHTML = muestras.length > 0 
             ? `<span class="text-slate-400">Ejemplos:</span> <span class="text-slate-700 font-medium italic">"${muestras.join('", "')}"</span>`
             : `<span class="text-slate-400 italic">Sin datos de muestra</span>`;
         }
+      }
+
+      if (varId === 'var_localidad') {
+        actualizarPreviewDomicilioPaso2();
       }
 
       renderizarBarraDeHojasPaso2();
@@ -1749,10 +2098,13 @@
           const match = encontrarMejorCoincidencia(v, datasetObj.headers);
           if (match) {
             datasetObj.mappings[v.id] = match;
-          } else if (v.id === 'var_eg' || v.id === 'var_edad') {
+          } else if (v.id === 'var_eg' || v.id === 'var_edad' || v.id === 'var_archivo_origen') {
             datasetObj.mappings[v.id] = '__AUTO_CALC__';
           }
         });
+        const unirLocPrev = datasetObj.domicilioConfig ? datasetObj.domicilioConfig.unirLocalidad : true;
+        datasetObj.domicilioConfig = detectarComponentesDomicilio(datasetObj.headers, datasetObj.mappings['var_domicilio'] || "");
+        datasetObj.domicilioConfig.unirLocalidad = unirLocPrev;
       });
       renderizarBarraDeHojasPaso2();
       construirInterfazMapeoParaHojaActiva();
@@ -1856,7 +2208,7 @@
                   </span>
                   <span class="text-[10px] text-blue-700 font-semibold">Sin eliminar · Pestaña aparte</span>
                 </div>
-                <p class="text-[11px] text-blue-900/80 mb-3">Mantienen sus registros aislados sin mezclarse con el consolidado, estandarizadas a las 31 variables.</p>
+                <p class="text-[11px] text-blue-900/80 mb-3">Mantienen sus registros aislados sin mezclarse con el consolidado, estandarizadas a las 33 variables.</p>
                 
                 ${hojasSeparar.length === 0 ? `
                   <p class="text-xs text-slate-500 italic bg-white/80 p-3 rounded-lg border border-slate-200">No hay hojas separadas. Si quieres que una hoja no se mezcle pero tampoco eliminarla, haz clic en "Separar" en la lista de la izquierda.</p>
@@ -1881,6 +2233,27 @@
           </div>
         </div>
       `;
+      const checkboxGlobalLoc = document.getElementById('clean-unify-domicilio-localidad');
+      if (checkboxGlobalLoc) {
+        checkboxGlobalLoc.checked = activeDatasets.some(d => !d.domicilioConfig || d.domicilioConfig.unirLocalidad !== false);
+      }
+    }
+
+    function toggleUnirLocalidadGlobal(checked) {
+      activeDatasets.forEach(d => {
+        if (!d.domicilioConfig) {
+          d.domicilioConfig = detectarComponentesDomicilio(d.headers, d.mappings['var_domicilio'] || "");
+        }
+        d.domicilioConfig.unirLocalidad = checked;
+      });
+      uploadedFilesInfo.forEach(f => {
+        f.sheetsInfo.forEach(sh => {
+          if (!sh.domicilioConfig) {
+            sh.domicilioConfig = detectarComponentesDomicilio(sh.headers, sh.mappings['var_domicilio'] || "");
+          }
+          sh.domicilioConfig.unirLocalidad = checked;
+        });
+      });
     }
 
     function cambiarDestRoleDataset(datasetId, nuevoRol) {
@@ -1950,6 +2323,33 @@
             filaMapeada[v.nombre] = val;
           });
 
+          // Unificación de Domicilio (Calle y número, piso, dpto y Localidad, conservando Localidad aparte)
+          const domCfg = datasetObj.domicilioConfig || {};
+          let valNum = domCfg.colNumero && row[domCfg.colNumero] !== undefined && row[domCfg.colNumero] !== null ? String(row[domCfg.colNumero]) : "";
+          let valPiso = domCfg.colPiso && row[domCfg.colPiso] !== undefined && row[domCfg.colPiso] !== null ? String(row[domCfg.colPiso]) : "";
+          let valDpto = domCfg.colDpto && row[domCfg.colDpto] !== undefined && row[domCfg.colDpto] !== null ? String(row[domCfg.colDpto]) : "";
+          if (cleanTrim) {
+            valNum = valNum.trim();
+            valPiso = valPiso.trim();
+            valDpto = valDpto.trim();
+          }
+          const domicilioUnificado = construirDomicilioUnificado(
+            filaMapeada["Domicilio"],
+            valNum,
+            valPiso,
+            valDpto,
+            filaMapeada["Localidad"],
+            domCfg.unirLocalidad !== false
+          );
+          if (domicilioUnificado !== "") {
+            filaMapeada["Domicilio"] = domicilioUnificado;
+            tieneContenido = true;
+          }
+
+          // Auto-distribución de teléfonos separados por '-' o '/' en una misma celda o columnas de la hoja
+          const telsFila = distribuirTelefonosEnFila(filaMapeada);
+          if (telsFila.length > 0) tieneContenido = true;
+
           // Cálculo automático de Edad Gestacional (EG)
           // Fórmula: (Hoy - FUM) / 7 semanas en número entero. Si > 41 colocar "nacido"
           const colEgMapping = datasetObj.mappings['var_eg'];
@@ -1977,11 +2377,14 @@
             }
           }
 
-          if (includeSource) {
-            filaMapeada["Archivo_Origen"] = datasetObj.displayName;
+          if (cleanEmptyRows && !tieneContenido) continue;
+
+          // Última variable estándar: nombre del Excel / Hoja original
+          const colOrigenMapping = datasetObj.mappings['var_archivo_origen'];
+          if (colOrigenMapping === '__AUTO_CALC__' || !colOrigenMapping || !filaMapeada['Archivo_Origen']) {
+            filaMapeada['Archivo_Origen'] = datasetObj.displayName;
           }
 
-          if (cleanEmptyRows && !tieneContenido) continue;
           filasHoja.push(filaMapeada);
         }
 
@@ -2581,24 +2984,20 @@
         const telefonosRecolectados = [];
         items.forEach(it => {
           ['Teléfono', 'Teléfono 2', 'Teléfono 3'].forEach(col => {
-            const rawTel = it.fila[col];
-            if (rawTel !== undefined && rawTel !== null) {
-              const telStr = String(rawTel).trim();
-              if (telStr !== "" && !telefonosRecolectados.includes(telStr)) {
-                telefonosRecolectados.push(telStr);
-              }
-            }
+            agregarTelefonosSinDuplicar(telefonosRecolectados, it.fila[col]);
           });
         });
 
-        if (telefonosRecolectados.length > 0) filaBase['Teléfono'] = telefonosRecolectados[0];
-        if (telefonosRecolectados.length > 1) filaBase['Teléfono 2'] = telefonosRecolectados[1];
+        filaBase['Teléfono'] = telefonosRecolectados[0] || "";
+        filaBase['Teléfono 2'] = telefonosRecolectados[1] || "";
         if (telefonosRecolectados.length > 2) {
           if (telefonosRecolectados.length === 3) {
             filaBase['Teléfono 3'] = telefonosRecolectados[2];
           } else {
             filaBase['Teléfono 3'] = telefonosRecolectados.slice(2).join(" / ");
           }
+        } else {
+          filaBase['Teléfono 3'] = "";
         }
 
         // 3. Completar campos vacíos con datos de otras filas (excepto teléfonos que ya se consolidaron)
@@ -2640,6 +3039,13 @@
             filaBase[v.nombre] = mapaResoluciones.get(key);
           }
         });
+
+        // 6. Asegurar unificación de Localidad en Domicilio si estaba habilitada (conservando Localidad intacta)
+        const cbUnirLoc = document.getElementById('clean-unify-domicilio-localidad');
+        const debeUnirLoc = cbUnirLoc ? cbUnirLoc.checked : true;
+        if (debeUnirLoc && filaBase["Domicilio"] && filaBase["Localidad"]) {
+          filaBase["Domicilio"] = construirDomicilioUnificado(filaBase["Domicilio"], "", "", "", filaBase["Localidad"], true);
+        }
 
         // 7. Recalcular campos dependientes si la fecha base fue modificada en la validación
         if (filaBase["Fecha de nacimiento"]) {
@@ -2882,8 +3288,6 @@
       tbody.innerHTML = '';
       countEl.textContent = filas.length;
 
-      const includeSource = document.getElementById('consolidate-include-source').checked && exportMode === 'consolidate';
-
       const trCat = document.createElement('tr');
       trCat.className = 'text-[11px] border-b border-slate-300';
       const thBlank = document.createElement('th');
@@ -2891,19 +3295,13 @@
       thBlank.textContent = '#';
       trCat.appendChild(thBlank);
 
-      if (includeSource) {
-        const thSrc = document.createElement('th');
-        thSrc.className = 'py-2 px-3 bg-slate-200 text-center font-bold text-slate-800 border-r border-slate-300';
-        thSrc.textContent = 'Origen (Archivo / Hoja)';
-        trCat.appendChild(thSrc);
-      }
-
       CATEGORIAS_DEFINIDAS.forEach(cat => {
         const thCat = document.createElement('th');
         thCat.colSpan = cat.variables.length;
         thCat.className = `py-2 px-3 text-center font-bold border-r border-slate-300 ${
           cat.id === 'cat_personales' ? 'bg-blue-50 text-blue-900' :
-          cat.id === 'cat_prestacion' ? 'bg-teal-50 text-teal-900' : 'bg-amber-50 text-amber-900'
+          cat.id === 'cat_prestacion' ? 'bg-teal-50 text-teal-900' :
+          cat.id === 'cat_origen' ? 'bg-slate-200 text-slate-900' : 'bg-amber-50 text-amber-900'
         }`;
         thCat.textContent = cat.titulo;
         trCat.appendChild(thCat);
@@ -2916,13 +3314,6 @@
       thNum.className = 'py-2 px-3 text-center text-slate-500 font-mono';
       thNum.textContent = 'Fila';
       trVar.appendChild(thNum);
-
-      if (includeSource) {
-        const thColSrc = document.createElement('th');
-        thColSrc.className = 'py-2 px-3 font-bold text-slate-700 whitespace-nowrap border-b border-slate-200';
-        thColSrc.textContent = 'Archivo_Origen';
-        trVar.appendChild(thColSrc);
-      }
 
       TODAS_LAS_VARIABLES.forEach(v => {
         const th = document.createElement('th');
@@ -2941,20 +3332,6 @@
         tdIdx.textContent = idx + 1;
         tr.appendChild(tdIdx);
 
-        if (includeSource) {
-          const tdSrc = document.createElement('td');
-          const fuenteTxt = String(fila["Archivo_Origen"] || "-");
-          if (fuenteTxt.includes(" | ")) {
-            const fuentes = fuenteTxt.split(" | ");
-            tdSrc.className = 'py-2 px-3 text-indigo-950 font-semibold whitespace-nowrap text-[11px] bg-indigo-50/80 border-l-2 border-indigo-500';
-            tdSrc.innerHTML = `<span class="inline-flex items-center space-x-1.5"><span class="px-1.5 py-0.5 rounded bg-indigo-200 text-indigo-900 text-[10px] font-bold">🔗 ${fuentes.length} fuentes</span> <span>${fuentes.join(' <strong class="text-indigo-400">|</strong> ')}</span></span>`;
-          } else {
-            tdSrc.className = 'py-2 px-3 text-teal-800 font-medium whitespace-nowrap text-[11px] bg-slate-50/30';
-            tdSrc.textContent = fuenteTxt;
-          }
-          tr.appendChild(tdSrc);
-        }
-
         TODAS_LAS_VARIABLES.forEach(v => {
           const td = document.createElement('td');
           td.className = 'py-2 px-3 text-slate-800 whitespace-nowrap';
@@ -2962,7 +3339,17 @@
           const dniVal = String(fila["DNI"] || "").trim();
           const esResuelto = dniVal && resolucionesHistorialAplicadas.has(`${dniVal}_${v.nombre}`);
 
-          if (esResuelto) {
+          if (v.id === "var_archivo_origen") {
+            const fuenteTxt = String(val || "-");
+            if (fuenteTxt.includes(" | ")) {
+              const fuentes = fuenteTxt.split(" | ");
+              td.className = 'py-2 px-3 text-indigo-950 font-semibold whitespace-nowrap text-[11px] bg-indigo-50/80 border-l-2 border-indigo-500';
+              td.innerHTML = `<span class="inline-flex items-center space-x-1.5"><span class="px-1.5 py-0.5 rounded bg-indigo-200 text-indigo-900 text-[10px] font-bold">🔗 ${fuentes.length} fuentes</span> <span>${escapeHTML(fuentes.join(' | '))}</span></span>`;
+            } else {
+              td.className = 'py-2 px-3 text-teal-800 font-medium whitespace-nowrap text-[11px] bg-slate-50/30';
+              td.textContent = fuenteTxt;
+            }
+          } else if (esResuelto) {
             td.className += ' bg-amber-50/80 border-b border-amber-200';
             td.innerHTML = `<span class="inline-flex items-center space-x-1.5"><strong class="text-amber-950 font-bold">${escapeHTML(val || "-")}</strong> <span title="Respuesta seleccionada por el operador en el paso de validación" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-900 border border-amber-300 cursor-help">⚖️ Validado</span></span>`;
           } else if (v.nombre === "Observaciones" && typeof val === 'string' && val.includes("[Observación manual]")) {
@@ -2981,7 +3368,7 @@
       if (filas.length > 200) {
         const trMore = document.createElement('tr');
         const tdMore = document.createElement('td');
-        tdMore.colSpan = TODAS_LAS_VARIABLES.length + (includeSource ? 2 : 1);
+        tdMore.colSpan = TODAS_LAS_VARIABLES.length + 1;
         tdMore.className = 'py-3 px-4 text-center text-xs text-slate-500 bg-slate-50 font-medium';
         tdMore.textContent = `... y ${filas.length - 200} registros más que se incluirán en el Excel exportado.`;
         trMore.appendChild(tdMore);
@@ -2991,9 +3378,21 @@
 
     function filtrarTabla() {
       const q = document.getElementById('table-search-input').value.toLowerCase().trim();
-      const filasBase = exportMode === 'consolidate' 
-        ? consolidatedRows 
-        : (separateProcessedFiles[activePreviewIndex]?.rows || []);
+      let filasBase = [];
+      if (exportMode === 'consolidate') {
+        const hojasSeparadas = obtenerHojasSeparadas();
+        if (hojasSeparadas.length > 0 && consolidatedRows.length > 0) {
+          filasBase = activePreviewIndex === 0
+            ? consolidatedRows
+            : (hojasSeparadas[activePreviewIndex - 1]?.rows || []);
+        } else if (consolidatedRows.length > 0) {
+          filasBase = consolidatedRows;
+        } else {
+          filasBase = hojasSeparadas[activePreviewIndex]?.rows || [];
+        }
+      } else {
+        filasBase = separateProcessedFiles[activePreviewIndex]?.rows || [];
+      }
 
       if (!q) {
         renderizarTabla(filasBase);
@@ -3007,6 +3406,45 @@
     // ========================================================
     // DESCARGAS
     // ========================================================
+    function descargarExcelHibrido() {
+      const hojasSeparadas = obtenerHojasSeparadas();
+      if ((!consolidatedRows || consolidatedRows.length === 0) && hojasSeparadas.length === 0) {
+        return alert("No hay datos.");
+      }
+      const wb = XLSX.utils.book_new();
+      if (consolidatedRows && consolidatedRows.length > 0) {
+        const wsCons = XLSX.utils.json_to_sheet(consolidatedRows);
+        XLSX.utils.book_append_sheet(wb, wsCons, "Consolidado_Principal");
+      }
+      const nombresUsados = new Set(["Consolidado_Principal"]);
+      hojasSeparadas.forEach((arch, idx) => {
+        const ws = XLSX.utils.json_to_sheet(arch.rows);
+        let sheetName = (arch.sheetName || `Separada_${idx + 1}`).replace(/[\\/?*[\]:]/g, "_").substring(0, 28);
+        if (nombresUsados.has(sheetName)) {
+          sheetName = `${sheetName.substring(0, 24)}_${idx + 1}`;
+        }
+        nombresUsados.add(sheetName);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      });
+      XLSX.writeFile(wb, "Armonizador_Datos_Salud_Completo.xlsx");
+    }
+
+    function descargarExcelHojasSeparadasSolo() {
+      const hojasSeparadas = obtenerHojasSeparadas();
+      if (!hojasSeparadas || hojasSeparadas.length === 0) return alert("No hay hojas separadas.");
+      const wb = XLSX.utils.book_new();
+      const nombresUsados = new Set();
+      hojasSeparadas.forEach((arch, idx) => {
+        const ws = XLSX.utils.json_to_sheet(arch.rows);
+        let sheetName = (arch.sheetName || `Separada_${idx + 1}`).replace(/[\\/?*[\]:]/g, "_").substring(0, 28);
+        if (nombresUsados.has(sheetName)) {
+          sheetName = `${sheetName.substring(0, 24)}_${idx + 1}`;
+        }
+        nombresUsados.add(sheetName);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      });
+      XLSX.writeFile(wb, "Armonizador_Datos_Salud_Hojas_Separadas.xlsx");
+    }
     function descargarExcelConsolidado() {
       if (!consolidatedRows || consolidatedRows.length === 0) return alert("No hay datos.");
       const ws = XLSX.utils.json_to_sheet(consolidatedRows);
@@ -3207,7 +3645,7 @@
             const match = encontrarMejorCoincidencia(v, headers);
             if (match) {
               mappings[v.id] = match;
-            } else if (v.id === 'var_eg' || v.id === 'var_edad') {
+            } else if (v.id === 'var_eg' || v.id === 'var_edad' || v.id === 'var_archivo_origen') {
               mappings[v.id] = '__AUTO_CALC__';
             }
           });
